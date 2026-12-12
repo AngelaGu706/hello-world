@@ -20,3 +20,14 @@ export function formatDistance(miles: number): string {
     if (miles < 0.1) return "Less than 0.1 miles away";
     return `About ${miles.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} miles away`;
 }
+
+export function walkingDirectionsUrl(from: Coordinates, to: Coordinates): string {
+    if (!isCoordinates(from) || !isCoordinates(to)) throw new Error("Invalid coordinates");
+    const params = new URLSearchParams({
+        api: "1",
+        origin: `${from.latitude},${from.longitude}`,
+        destination: `${to.latitude},${to.longitude}`,
+        travelmode: "walking",
+    });
+    return `https://www.google.com/maps/dir/?${params}`;
+}
