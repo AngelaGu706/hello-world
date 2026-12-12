@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { load } from './load-source.mjs';
 
-const { haversineMiles, formatDistance, isCoordinates } = load('utils/distance.ts');
+const { haversineMiles, formatDistance, isCoordinates, walkingDirectionsUrl } = load('utils/distance.ts');
 const { selectVerifiedRestaurant, lookupRestaurant } = load('utils/restaurant-location.ts');
 
 test('haversine returns known quarter-equator distance, zero, symmetry and finite antipodes', () => {
@@ -22,6 +22,28 @@ test('haversine returns known quarter-equator distance, zero, symmetry and finit
 // Genuine NYC DOHMH row, retrieved 2026-10-16; mutations below are test-only.
 const sourceRow = JSON.parse(fs.readFileSync(new URL('./fixtures/restaurant-location.json', import.meta.url), 'utf8'));
 const fixture = () => structuredClone(sourceRow);
+test('walking link pins the matched venue, includes the explicit origin and selects pedestrian directions', () => {
+    const row = fixture();
+    const restaurant = selectVerifiedRestaurant([row], 'Buvette', 'West Village');
+    const from = { latitude: 40.81, longitude: -73.96 };
+    const link = new URL(walkingDirectionsUrl(from, restaurant));
+    assert.equal(link.origin, 'https://www.google.com');
+    assert.equal(link.pathname, '/maps/dir/');
+    assert.equal(link.searchParams.get('api'), '1');
+    assert.equal(link.searchParams.get('travelmode'), 'walking');
+    assert.equal(link.searchParams.get('origin'), '40.81,-73.96');
+    assert.equal(link.searchParams.get('destination'), `${Number(row.latitude)},${Number(row.longitude)}`);
+    assert.notEqual(new URL(walkingDirectionsUrl({ latitude: 40.73, longitude: -74 }, restaurant)).searchParams.get('origin'), link.searchParams.get('origin'));
+});
+
+test('walking directions reject missing or invalid endpoints instead of falling back to device location', () => {
+    const valid = { latitude: 0, longitude: 0 };
+    for (const invalid of [null, {}, { latitude: NaN, longitude: 0 }, { latitude: 0, longitude: 181 }]) {
+        assert.throws(() => walkingDirectionsUrl(invalid, valid), /Invalid coordinates/);
+        assert.throws(() => walkingDirectionsUrl(valid, invalid), /Invalid coordinates/);
+    }
+    assert.equal(new URL(walkingDirectionsUrl(valid, valid)).searchParams.get('origin'), '0,0');
+});
 const { pointInRing, pointInArea, areasForName } = load('utils/neighborhood-geography.ts');
 const { neighborhoodCenters } = load('utils/neighborhood-centers.ts');
 
