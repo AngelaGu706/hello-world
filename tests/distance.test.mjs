@@ -32,17 +32,18 @@ test('walking link pins the matched venue, includes the explicit origin and sele
     assert.equal(link.searchParams.get('api'), '1');
     assert.equal(link.searchParams.get('travelmode'), 'walking');
     assert.equal(link.searchParams.get('origin'), '40.81,-73.96');
-    assert.equal(link.searchParams.get('destination'), `${Number(row.latitude)},${Number(row.longitude)}`);
+    assert.equal(link.searchParams.get('destination'), restaurant.address);
     assert.notEqual(new URL(walkingDirectionsUrl({ latitude: 40.73, longitude: -74 }, restaurant)).searchParams.get('origin'), link.searchParams.get('origin'));
 });
 
 test('walking directions reject missing or invalid endpoints instead of falling back to device location', () => {
-    const valid = { latitude: 0, longitude: 0 };
+    const valid = { latitude: 0, longitude: 0, address: '42 GROVE STREET, Manhattan, NY 10014' };
     for (const invalid of [null, {}, { latitude: NaN, longitude: 0 }, { latitude: 0, longitude: 181 }]) {
         assert.throws(() => walkingDirectionsUrl(invalid, valid), /Invalid coordinates/);
         assert.throws(() => walkingDirectionsUrl(valid, invalid), /Invalid coordinates/);
     }
     assert.equal(new URL(walkingDirectionsUrl(valid, valid)).searchParams.get('origin'), '0,0');
+    assert.throws(() => walkingDirectionsUrl(valid, { latitude: 0, longitude: 0 }), /Missing restaurant address/);
 });
 const { pointInRing, pointInArea, areasForName } = load('utils/neighborhood-geography.ts');
 const { neighborhoodCenters } = load('utils/neighborhood-centers.ts');
