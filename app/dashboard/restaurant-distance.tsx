@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { MapPin, X } from "lucide-react";
-import { formatDistance, haversineMiles, isCoordinates } from "@/utils/distance";
+import { formatDistance, haversineMiles, isCoordinates, walkingDirectionsUrl } from "@/utils/distance";
 import type { VerifiedRestaurant } from "@/utils/restaurant-location";
 import { useLocation } from "./location-provider";
 
@@ -46,9 +46,12 @@ function EnabledDistance({ generationId, compact }: { generationId: string; comp
         {loading ? <p role="status">Checking distance…</p> : restaurant ? <>
             <button type="button" className="distance-trigger" aria-haspopup="dialog"
                 aria-controls={`${detailsTitleId}-dialog`} onClick={() => detailsRef.current?.showModal()}>
-                <span className="distance-value">{!compact && <MapPin size={14} aria-hidden="true" />}{formatDistance(haversineMiles(origin.coordinates, restaurant))}</span>
+                <span className="distance-value">{!compact && <MapPin size={14} aria-hidden="true" />}{formatDistance(haversineMiles(origin.coordinates, restaurant))} · straight line</span>
                 <span className={compact ? "sr-only" : "distance-detail-toggle"}>Distance details</span>
             </button>
+            <a className="walking-directions" href={walkingDirectionsUrl(origin.coordinates, restaurant)}
+                target="_blank" rel="noopener noreferrer" aria-label={`Walking directions to ${restaurant.address} (opens in Google Maps)`}
+                title={`From the ${origin.name} area center · Opens in Google Maps`}>Walking directions ↗</a>
             <dialog ref={detailsRef} id={`${detailsTitleId}-dialog`} className="distance-dialog" aria-labelledby={detailsTitleId}
                 onClick={event => {
                     if (event.target !== event.currentTarget) return;
@@ -64,6 +67,7 @@ function EnabledDistance({ generationId, compact }: { generationId: string; comp
                 <p>From the approximate {origin.name} area center.</p>
                 <p>Straight-line distance, not walking distance.</p>
                 <p className="distance-address">{restaurant.address}</p>
+                <p><a href={walkingDirectionsUrl(origin.coordinates, restaurant)} target="_blank" rel="noopener noreferrer">Walking directions in Google Maps ↗</a></p>
                 <p className="distance-source"><a href={restaurant.sourceUrl} target="_blank" rel="noopener noreferrer">NYC Open Data</a>{restaurant.sourceDate && ` · Updated ${restaurant.sourceDate}`}</p>
                 <p><a href="/terms">About distances</a></p>
                 </div>
