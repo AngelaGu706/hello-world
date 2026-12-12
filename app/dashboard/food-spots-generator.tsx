@@ -79,6 +79,7 @@ export default function FoodSpotsGenerator() {
                         label="Cuisine" groupLabel="Choose a cuisine" allLabel="Any cuisine" disabled={loading} />
                     <NeighborhoodSelector value={neighborhood} onChange={value => { setNeighborhood(value); setError(""); }} disabled={loading} />
                 </div>
+                <LocationControl />
                 <label htmlFor="food-prompt" className="generator-prompt-label">What are you craving?</label>
                 <textarea id="food-prompt" value={prompt}
                     onChange={(event) => { setPrompt(event.target.value); setError(""); }}
@@ -107,7 +108,6 @@ export default function FoodSpotsGenerator() {
                 {error && <p role="alert" className="community-error">{error}</p>}
             </form>
 
-            {pick && <LocationControl />}
             <div aria-live="polite" aria-busy={loading}>
                 {pick && (
                     <article key={pick.id} ref={resultRef} tabIndex={-1} aria-labelledby="generated-pick-title" className="generator-result community-pick community-feed-card editorial-pick-card">
