@@ -582,6 +582,7 @@ button:disabled { cursor: not-allowed; }
 
 /* Optional distances use the existing warm palette and compact card typography. */
 .location-control { margin: 16px 0 20px; color: #657268; font-size: 12px; line-height: 1.6; }
+.pick-generator form > .location-control { margin: 0 0 18px; }
 .location-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
 .location-off { color: #385440; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .restaurant-distance { margin: 0 0 12px; color: #657268; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
@@ -597,7 +598,10 @@ button:disabled { cursor: not-allowed; }
 .distance-origin-label { display: block; margin-bottom: 6px; color: #385440; font-weight: 500; }
 .distance-origin-select { min-width: 0; max-width: 100%; padding: 8px 30px 8px 10px; border: 1px solid #dfdcd3; border-radius: 8px; background: #fff; color: #385440; font: inherit; }
 
-.restaurant-distance.is-compact { display: inline-flex; align-items: center; }
+.restaurant-distance.is-compact { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.walking-directions { display: inline-block; margin-left: 12px; color: #385440; text-decoration: underline; text-underline-offset: 3px; }
+.restaurant-distance.is-compact .walking-directions { margin-left: 0; }
+.walking-directions:focus-visible { outline: 3px solid #438761; outline-offset: 4px; border-radius: 3px; }
 .restaurant-distance > p { margin: 0; }
 .distance-trigger { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 24px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; }
 .distance-detail-toggle { color: #657268; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
