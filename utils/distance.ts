@@ -21,12 +21,13 @@ export function formatDistance(miles: number): string {
     return `About ${miles.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} miles away`;
 }
 
-export function walkingDirectionsUrl(from: Coordinates, to: Coordinates): string {
+export function walkingDirectionsUrl(from: Coordinates, to: Coordinates & { address: string }): string {
     if (!isCoordinates(from) || !isCoordinates(to)) throw new Error("Invalid coordinates");
+    if (typeof to.address !== "string" || !to.address.trim()) throw new Error("Missing restaurant address");
     const params = new URLSearchParams({
         api: "1",
         origin: `${from.latitude},${from.longitude}`,
-        destination: `${to.latitude},${to.longitude}`,
+        destination: to.address,
         travelmode: "walking",
     });
     return `https://www.google.com/maps/dir/?${params}`;
