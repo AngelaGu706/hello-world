@@ -14,7 +14,10 @@ const Context = createContext<LocationContext | null>(null);
 
 export default function LocationProvider({ children }: { children: React.ReactNode }) {
     // A public area center, kept in memory only. No device location is requested.
-    const [origin, setOrigin] = useState<Origin | null>(null);
+    const [origin, setOrigin] = useState<Origin | null>({
+        name: "Morningside Heights",
+        coordinates: neighborhoodCenters["Morningside Heights"],
+    });
     function selectNeighborhood(name: Neighborhood | "") {
         setOrigin(name ? { name, coordinates: neighborhoodCenters[name] } : null);
     }
